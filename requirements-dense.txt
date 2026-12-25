@@ -1,0 +1,10 @@
+# CPU archive decoding
+numpy>=1.26
+zstandard>=0.23
+# Corpus extraction, reordering and conversion (encoding only)
+pyarrow>=15
+scipy>=1.11
+opencc-python-reimplemented==0.1.7
+# Optional measurement and reporting. Install torch separately for your CUDA version.
+nvidia-ml-py>=12
+swanlab>=0.10.6

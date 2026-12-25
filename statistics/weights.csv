@@ -1,0 +1,6 @@
+﻿archive,role,file,parameters,bytes,tensors,sha256,dtype,profile,stored,url,note
+residue11-cost-radix30,固定模型,fixed/code11-h96.safetensors,547335,2191732,27,f453c20f4642f65673168d31b98e02252632d4ed8513d9ae4c33bfbfc8bc6b0a,F32,mixed,298970,https://swanlab.cn/@pang_cream/Interesting/runs/2jncofjz,共用文件，按配对归档分别列出
+dual11-s100-wide-cache,固定模型,fixed/code11-h96.safetensors,547335,2191732,27,f453c20f4642f65673168d31b98e02252632d4ed8513d9ae4c33bfbfc8bc6b0a,F32,int6,381723,https://swanlab.cn/@pang_cream/Interesting/runs/2jncofjz,共用文件，按配对归档分别列出
+dual11-s100-wide-cache,保留流 GRU,fixed/b11-long-h256.safetensors,1479808,5920296,11,2607b2f6d19de895e7e8ae89fdb844edba56857a5ab3a2269c0491e561c7eb7a,F32,int6,964540,https://swanlab.cn/@pang_cream/Interesting/runs/mx0rzmnj,与归档中的量化符号及尺度相同
+exact24-anchors40-v2,固定模型,fixed/projection24-e112-d64-v2.safetensors,52726824,210967520,672,efd663b10a2d3b91d6c7c72b73fc9fb9f7f155b154b916ff6f45d40605656419,F32,int8,49407294,https://swanlab.cn/@pang_cream/Interesting/runs/yf9444uz,与归档中的量化符号及尺度相同
+exact24-anchors40-v2,保留流 GRU,fixed/anchors11-h192.safetensors,1065344,4262440,11,5adbb7ea810712dee0e60a7b8194d8f81b6b80b2f197ce88b73a617caf94a495,F32,int6,716340,https://swanlab.cn/@pang_cream/Interesting/runs/4qlr4t5p,与归档中的量化符号及尺度相同
