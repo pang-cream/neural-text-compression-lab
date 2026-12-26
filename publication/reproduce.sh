@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 action=${1:-help}
 export CUDA_DEVICE_ORDER=PCI_BUS_ID
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-2} OMP_NUM_THREADS=${OMP_NUM_THREADS:-4}
-bundle=$(realpath -m "${DELIVERY:-work/delivery/round2}")
+bundle=$(realpath -m "${DELIVERY:-$PWD}")
 source_file=${SOURCE_FILE:-work/data/wiki30m-normalized/wiki30m.txt}
 pieces=${ARTICLES:-work/data/wiki30m-pieces}
 id=${REPRO_NAME:-reproduced}
@@ -53,6 +53,13 @@ check_archive() {
     local name=$1
     local item="$bundle/archives/$name.brg"
     local target="$PWD/work/restored/$id-$name"
+    if [[ ! -f "$item" ]]; then
+        item="$PWD/$archive/$name.brg"
+    fi
+    if [[ ! -f "$item" ]]; then
+        echo "No $name.brg found. First run the matching encoder or set DELIVERY to a full archive bundle." >&2
+        exit 1
+    fi
     test ! -e "$target"
     # Verify the archive against the dataset-independent report before decoding.
     python - "$bundle/statistics/comparison.csv" "$item" <<'PY'
@@ -87,10 +94,10 @@ load_encoders() {
 }
 
 if [[ "$action" == help ]]; then
-    echo 'Run from a clean source copy. Set DELIVERY to the absolute bundle path.'
+    echo 'The repository is the default data and runtime location. DELIVERY overrides it.'
     echo 'Rebuild data with inputs. Select baseline, cpu-one, cpu-dual, cpu-six.'
     echo 'For single-GPU encoding, run gpu-build, train-short, then gpu-single.'
-    echo 'Use verified-archives.zip for decode-zstd, decode-dual, decode-six, or decode-single.'
+    echo 'For archives matching comparison.csv use decode-zstd, decode-dual, decode-six or decode-single.'
     echo 'The experimental triple-GPU commands require unpublished artifacts.'
     exit 0
 fi

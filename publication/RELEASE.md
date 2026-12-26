@@ -1,27 +1,34 @@
-# 实验附件与校验
+# 仓库文件与校验方法
 
-源码仓库提供实验代码、统计表、语料来源和词表。大文件按用途拆分。每个 ZIP 内都从同一级目录开始，按需解压到 `work/delivery/round2/` 即可。相同路径的公共文件具有相同的 SHA-256。
+直接用 Git 克隆仓库即可获得语料和选定的权重。两份文件都是普通 Git 对象，无需 Git LFS。命令在仓库根目录运行。
 
-| 文件 | 内容 | 用途 |
-| --- | --- | --- |
-| `wiki30m-data.zip` | `dataset/`、来源记录、词表和逐篇索引 | 还原归并后的目标文本，也可按[数据卡](../DATASET.md)从固定上游修订自行构建 |
-| `fixed-weights.zip` | `weights/`、词表、量化配置及索引 | 检查四个固定网络的 SafeTensors，见[模型卡](../WEIGHTS.md) |
-| `verified-archives.zip` | `archives/`、`runtime/`、归档校验值和来源索引 | 恢复已验证的文件，含单卡在线版与 zstd 对照 |
+| 文件 | 字节 | 用途 |
+| --- | ---: | --- |
+| [dataset/wiki30m.txt.zst](../dataset/wiki30m.txt.zst) | 32,071,054 | zstd 22 压缩的归并文本，解开得到 99,716,595 字节 |
+| [dataset/articles.tsv](../dataset/articles.tsv) | 3,989,392 | 11,693 篇文章的作者历史链接、偏移量、字节长度和校验值 |
+| [code11-h96.safetensors](../weights/fixed/code11-h96.safetensors) | 2,191,732 | 两层 BiLSTM，训练 50 轮，547,335 个参数 |
+| [配套编解码工具](../runtime/README.md) | 1,661,364 | 两份 CPU 解码源码、单卡在线解码包和 NNCP 编码包，含第三方声明 |
 
-单卡 Transformer 的网络参数随解码过程重建，使用归档和对应运行库即可，无须下载研究权重。附带的四份固定模型不能替代这套解码器。
+这份 BiLSTM 对应 [22,625,522 字节的归档](https://swanlab.cn/@pang_cream/Interesting/runs/kfvzlax6)，在已验证的固定权重方案里最小。网络结构和原始训练参数见[权重元数据](../weights/fixed/code11-h96.json)，4 至 6 位的量化方案见[位宽表](../weights/fixed/mixed-plan.json)。其他固定网络只公开代码与实测记录。在线 Transformer 的参数在解码时重建。
 
-## 校验方法
-
-每个压缩包中都有独立的文件清单。整个 ZIP 的摘要见 [SHA256SUMS](SHA256SUMS)。假设已将 `verified-archives.zip` 保存到 `work/downloads/`，从源码根目录执行以下示例。
+## 恢复归并文本
 
 ```bash
-mkdir -p work/delivery/round2
-(cd work/downloads && sha256sum --check --ignore-missing ../../publication/SHA256SUMS)
-unzip -n work/downloads/verified-archives.zip -d work/delivery/round2
-(cd work/delivery/round2 && sha256sum --check --quiet verified-archives.sha256)
-bash publication/reproduce.sh decode-zstd
+sha256sum --check publication/SHA256SUMS
+python -m pip install 'zstandard>=0.23'
+python -m publication.inputs dataset --target work/data/wiki30m-normalized/wiki30m.txt
 ```
 
-其他两份清单分别为 `wiki30m-data.sha256` 和 `fixed-weights.sha256`。请在新目录中解压，避免混用旧版文件。文件校验值只能发现差异，仍需确认下载来源可信。硬件与环境限制见[复现文档](README.md)。
+`publication.inputs` 按[来源信息](../dataset/provenance.json)校验压缩文件、归并文本、词表、每篇切片与整体长度。也可以用 zstd 命令行读取正文并与已生成的文件比较。
 
-保留数据包内的逐篇贡献者索引、许可、来源、预处理说明以及运行库随附声明，详见[第三方说明](../THIRD_PARTY.md)。原始百科目录与最终归并文件的无损范围不同。
+```bash
+zstd -dc dataset/wiki30m.txt.zst | cmp - work/data/wiki30m-normalized/wiki30m.txt
+```
+
+`.zst` 与基准实验使用相同的标准数据帧。实验用 `.brg` 还包含 286 字节头部及清单，合计 32,071,340 字节。归并时已舍弃原标点和空白的具体写法。恢复原始目录需按[数据卡](../DATASET.md)从固定的维基百科分片重新提取。
+
+## 复现实验
+
+仓库省去了重复存储同一份语料的实验归档。按[模型卡](../WEIGHTS.md)或[复现指南](README.md)在本地编码并用独立进程完整恢复。统计表中的 `.brg` 名称标识历史测量，包含文件、模型和必要的附加数据。运行库和 GPU 兼容性要求见[复现指南](README.md)。使用前核验[文件清单](SHA256SUMS)及来源。
+
+复用语料、可逆归档或样例时应保留逐篇来源、许可和预处理说明。相关条款见[第三方组件和数据来源](../THIRD_PARTY.md)。

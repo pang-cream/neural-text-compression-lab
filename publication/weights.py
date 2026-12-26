@@ -121,10 +121,17 @@ def export(work, out):
 
 def restore_pt(folder, output):
     """Rebuild torch checkpoint dictionaries for the project's training/encoding tools."""
-    output.mkdir(parents=True, exist_ok=False)
+    # A public checkout has one model. Older research bundles can contain four.
+    selected = []
     for name, _, _ in FIXED:
         path = folder / (Path(name).name + ".safetensors")
+        if path.is_file():
+            selected.append((name, path))
+    require(selected, f"No supported SafeTensors models found in {folder}")
+    output.mkdir(parents=True, exist_ok=False)
+    for name, path in selected:
         model, config = load_fixed(path)
+        require(config["role"] == name.split("/")[0], f"Incorrect model role for {path.name}")
         ck = {k: config[k] for k in ("source_sha256", "spec", "train")}
         ck["state"] = model.state_dict()
         target = output / (name + ".pt")

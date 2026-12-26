@@ -1,0 +1,91 @@
+{
+  "spec": {
+    "symbols": 14255,
+    "block": 64,
+    "stride": 2,
+    "hidden": 96,
+    "width": 64,
+    "layers": 2,
+    "direction": "bidirectional",
+    "architecture": "residue",
+    "hint_bits": 11,
+    "direct": 2048,
+    "single_code": true,
+    "cell": "lstm"
+  },
+  "source_sha256": "2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe",
+  "train": {
+    "symbols": 14255,
+    "block": 64,
+    "stride": 2,
+    "hidden": 96,
+    "width": 64,
+    "layers": 2,
+    "direction": "bidirectional",
+    "architecture": "residue",
+    "hint_bits": 11,
+    "direct": 2048,
+    "single_code": true,
+    "cell": "lstm",
+    "epochs": 50,
+    "blocks": 619230,
+    "tokens": 39630696,
+    "batch_per_gpu": 512,
+    "world_size": 1,
+    "amp": "fp16",
+    "lr": 0.003,
+    "seed": 17,
+    "params": 547335,
+    "source_bytes": 99716595,
+    "steps_per_epoch": 1210,
+    "schedule": "cosine",
+    "completed_epochs": 50,
+    "seconds": 1377.6124560367316,
+    "peak_gpu_MiB": 489.0830078125
+  },
+  "file": "code11-h96.safetensors",
+  "role": "bridge",
+  "sha256": "f453c20f4642f65673168d31b98e02252632d4ed8513d9ae4c33bfbfc8bc6b0a",
+  "original_checkpoint": "code11-h96.pt",
+  "checkpoint_sha256": "158e56fdf7da22d437f45edaa04c6275e0571b69c63e5df07b18faf6be38bc30",
+  "dtype": "F32",
+  "bytes": 2191732,
+  "parameters": 547335,
+  "training_runs": [
+    "https://swanlab.cn/@pang_cream/Interesting/runs/2jncofjz"
+  ],
+  "deployments": [
+    {
+      "archive": "residue11-cost-radix30.brg",
+      "archive_sha256": "65b286cfa5ff89788e92025592bee54073b9dcee1d9801eb760c43490cd98e0d",
+      "segment": "weights",
+      "bytes": 298970,
+      "packed_sha256": "8dd962f7fee93fc5756b18310472ddaba5db2323e88cf43a6aefea81919f9af3",
+      "precision": "mixed",
+      "plan": {
+        "hint_embedding.weight": 5,
+        "lstm.weight_hh_l0": 4,
+        "lstm.weight_hh_l1": 4,
+        "lstm.weight_ih_l0": 6,
+        "lstm.weight_ih_l1": 5,
+        "mix.0.weight": 5,
+        "mix.3.weight": 5,
+        "output.weight": 6,
+        "vectors": 6
+      },
+      "block": 64,
+      "identical": true
+    },
+    {
+      "archive": "dual11-s100-wide-cache.brg",
+      "archive_sha256": "c741462a99de987d7254ac84d9f174cea14f6b73b78eb22b9d7503b7c7da9eb3",
+      "segment": "weights",
+      "bytes": 381723,
+      "packed_sha256": "3c201fccff96c7150b6ec1649beaf3ff61cd30e025abc376e566bdc4cf45e41c",
+      "precision": "int6",
+      "plan": null,
+      "block": 64,
+      "identical": true
+    }
+  ]
+}

@@ -23,15 +23,15 @@
 
 此步骤舍弃了原始符号、重复次数和空白写法，共减少 9,251,634 字节。**只承诺从最终归档无损恢复 B**。早期单独回填分隔符的实验则将对应数据另计，恢复 A。跨文件的分隔符段在来源索引中归给起始文件。最终归档内的文章置换和长度索引服务于逆向排序，输出仍是一个文件。
 
-## 数据发布包
+## 仓库中的数据
 
 | 文件 | 用途 |
 | --- | --- |
-| `wiki30m.txt.zst` | 普通 zstd 传输文件，便于获取目标 B。与测试压缩器的完整归档分开存放 |
-| `articles.tsv` | 逐篇行号、文件名、页面 ID、题名、上游 URL、贡献历史、A 和 B 的偏移、字节数、字符数、SHA-256 |
-| `provenance.json` | 版本、来源、抽取界限、计数方法与文件摘要 |
-| `tokenizer/vocab.tsv` | 对 B 的 14,255 种字符按频数降序、同频按码点升序分配 ID，含频数与可读表示 |
-| `tokenizer/tokenizer.json` | 语料摘要、词表大小、占位符与填充 ID |
+| [wiki30m.txt.zst](dataset/wiki30m.txt.zst) | 32,071,054 字节的标准 zstd 帧，解开得到目标 B。基准归档另计 286 字节封装 |
+| [articles.tsv](dataset/articles.tsv) | 逐篇行号、文件名、页面 ID、题名、上游 URL、贡献历史、A 和 B 的偏移、字节数、字符数、SHA-256 |
+| [provenance.json](dataset/provenance.json) | 版本、来源、抽取界限、计数方法与文件摘要 |
+| [tokenizer/vocab.tsv](dataset/tokenizer/vocab.tsv) | 对 B 的 14,255 种字符按频数降序、同频按码点升序分配 ID，含频数与可读表示 |
+| [tokenizer/tokenizer.json](dataset/tokenizer/tokenizer.json) | 语料摘要、词表大小、占位符与填充 ID |
 
 `articles.tsv` 是带引号转义的制表符分隔文件。用 `csv.DictReader(f, delimiter="\t")` 读取，`title_json` 再经 `json.loads` 得到标题。所有起点以 0 开始，`raw_start` 和 `target_start` 以字节计，终点由起点加字节数得到，不含终点。`page_url` 和 `history_url` 用于查找文章及贡献者，站点现行历史可能包含快照之后的编辑。复现以固定分片及摘要为准。
 
@@ -39,11 +39,11 @@
 
 ## 复现和审计
 
-在源码根目录运行。已有数据包时可直接解开传输文件，也可以执行下面的命令，逐项核对 11,693 篇的归并片段、偏移和 SHA-256，生成目标 B 和用于文章排序的归并片段目录。
+在仓库根目录执行 `zstd -dc dataset/wiki30m.txt.zst` 可直接读取归并文本。也可以执行下面的命令，逐项核对 11,693 篇的归并片段、偏移和 SHA-256，生成目标 B 和用于文章排序的归并片段目录。
 
 ```bash
 python -m pip install zstandard
-python -m publication.inputs work/delivery/round2/dataset \
+python -m publication.inputs dataset \
   --target work/data/wiki30m-normalized/wiki30m.txt --pieces work/data/wiki30m-pieces
 ```
 
@@ -62,7 +62,7 @@ echo '2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe  work/dat
 python -m publication.dataset --out work/delivery/round2/dataset
 ```
 
-`fetch_wiki.py` 校验下载分片。`publication/dataset.py` 逐篇对照分片、目录和抽取记录，用正则表达式独立复算整份归并文本，再验证传输文件解开后的字节。不同 zstd 版本生成的运输文件可能不同，请以解压后的摘要为准。
+`fetch_wiki.py` 校验下载分片。`publication/dataset.py` 逐篇对照分片、目录和抽取记录，用正则表达式独立复算整份归并文本，再验证传输文件解开后的字节。仓库使用 python-zstandard 0.26.0、压缩级别 22、8 个工作线程并写入校验和。不同版本或线程配置可能改变压缩后的字节。请以解压后的摘要为准。
 
 ## 署名、改动和许可
 

@@ -1,19 +1,22 @@
 # 复现最终归档与文章
 
-在源码根目录执行 Bash 命令。可直接使用 Git 仓库的副本。分包内容见[实验附件与校验](RELEASE.md)。将 `DELIVERY` 设为资料包绝对路径，该目录内应有 `archives/`、`runtime/`、`statistics/` 等。以下脚本只写本地文件。SwanLab 仅用于查看原实验，复现不需要账号。
+在仓库根目录执行 Bash 命令。[仓库文件与校验](RELEASE.md)列出了随附的语料、唯一的固定权重与配套工具。`DELIVERY` 默认为仓库根目录。另有完整的原实验资料包时，可指定其绝对路径。复现不需要 SwanLab 账号。
 
-## 先验证一个归档
+## 先检查归并语料
 
 测试环境为 Ubuntu 24.04.5 x86-64、glibc 2.39、G++ 13.3.0、Python 3.11.18、NumPy 2.4.6、zstandard 0.26.0。CPU 为 AMD EPYC 7A23，48 核、96 线程、约 251 GiB 内存。需要 AVX2、GNU Make、G++ 和 OpenMP。独立解码器使用 `python -E -s`，请把所需包安装在当前 Python 环境中，临时的 `PYTHONPATH` 和用户目录包不会生效。
 
 ```bash
-export DELIVERY="$PWD/work/delivery/round2"   # 按实际解压位置修改
-(cd "$DELIVERY" && sha256sum --quiet -c verified-archives.sha256)
+sha256sum --check publication/SHA256SUMS
 python -m pip install numpy zstandard
-bash publication/reproduce.sh decode-zstd
+python -m publication.inputs dataset --target work/data/wiki30m-normalized/wiki30m.txt
 ```
 
-脚本核验内层档案 SHA-256、解码器清单，编译所需目标，独立恢复 `work/restored/reproduced-r2-zstd-22/wiki30m.txt`。若 `work/data/wiki30m-normalized/wiki30m.txt` 已存在，再用 `cmp` 全文比对。重复恢复使用新名字，例如 `REPRO_NAME=second bash publication/reproduce.sh decode-zstd`。
+仓库提供的标准 `.zst` 可直接恢复完整归并文本。各实验的 `.brg` 文件需在本地生成。第一次运行请先选下文的 `baseline`、`cpu-dual`、`cpu-six` 或 `gpu-single`。每条命令都会编码、另起进程解码并比较全文。
+
+### 再次解码与历史归档一致的文件
+
+生成后可按下表再次解码。脚本优先查找 `$DELIVERY/archives/`，然后查找 `work/archives/reproduced/`。它要求文件摘要与[历史记录](../statistics/comparison.csv)相同。硬件或软件版本变化可能导致新归档的摘要不同，此时以本次编码后的独立解码和全文比较报告为准。`decode-zstd` 写出 `work/restored/reproduced-r2-zstd-22/wiki30m.txt`，有源文件时还会执行 `cmp`。请使用新的输出目录。
 
 | 操作 | 复现归档 | 测试时使用的解码包 |
 | --- | --- | --- |
@@ -71,7 +74,7 @@ bash publication/reproduce.sh gpu-single
 
 ### 固定网络
 
-双向网络和 GRU 训练命令见 [RUNBOOK 第 3 节](../RUNBOOK.md)。用研究权重复测可按[模型卡](../WEIGHTS.md)的说明运行 `publication.weights restore`，将 `q` 和 `s` 分别指向转换目录中的 `bridge` 和 `stream`。研究权重保存为 SafeTensors，归档内含量化段。对已编码的 `residue11-cost-radix30`、`dual11-s100-wide-cache`、`exact24-anchors40-v2`，计算节点使用 PyTorch 2.15.0+cu132、cuDNN 9.26 和 RTX 4090。
+仓库只提供 `code11-h96` 一份 BiLSTM 权重。按[模型卡](../WEIGHTS.md)操作即可用它编码混合量化归档。双向网络和 GRU 的训练命令见 [RUNBOOK 第 3 节](../RUNBOOK.md)。以下是已持有双网络归档时的独立解码命令，`DELIVERY` 指向另备的完整资料包。原实验使用 PyTorch 2.15.0+cu132、cuDNN 9.26 和 RTX 4090。
 
 ```bash
 make -j4 cuda NVCC=/usr/local/cuda/bin/nvcc CUDA_ARCH=sm_89

@@ -2,7 +2,7 @@
 
 ## 数据、样例和文章
 
-实验文本由中文维基百科各条目的贡献者撰写，来自 Hugging Face 上 Wikimedia 提供的 [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia)。使用 `20231101.zh` 快照的一个有序子集。已做文本拼接与连续空白、标点归并。具体修订、可下载分片、改动、署名与许可见[数据卡](DATASET.md)。逐篇出处和编辑历史链接在资料包 `dataset/articles.tsv`。复用文本、可还原归档和图文样例时应保留相关署名、许可及改动信息。
+实验文本由中文维基百科各条目的贡献者撰写，来自 Hugging Face 上 Wikimedia 提供的 [wikimedia/wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia)。使用 `20231101.zh` 快照的一个有序子集。已做文本拼接与连续空白、标点归并。具体修订、可下载分片、改动、署名与许可见[数据卡](DATASET.md)。逐篇出处和编辑历史链接见[逐篇索引](dataset/articles.tsv)。复用文本、可还原归档和图文样例时应保留相关署名、许可及改动信息。
 
 ## NNCP 与 LibNC
 

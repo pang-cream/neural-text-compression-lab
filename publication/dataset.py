@@ -94,8 +94,8 @@ def build(work, out):
                 target_sha256=TARGET, tree=False)
     export_vocabulary(out / "tokenizer", target, meta)
     require(meta["placeholders"] == runs and meta["tokens"] == len(reference), "Tokenizer mismatch")
-    # The zstd transport file has no BRG manifest or directory metadata.
-    packed = zstd.ZstdCompressor(level=14, write_checksum=True, threads=0).compress(target)
+    # Match the level and thread count of the zstd baseline. Ship just its standard frame.
+    packed = zstd.ZstdCompressor(level=22, write_checksum=True, threads=8).compress(target)
     require(zstd.ZstdDecompressor().decompress(packed, allow_extra_data=False) == target,
             "Dataset transport check failed")
     save_or_verify(out / "wiki30m.txt.zst", packed)
@@ -108,7 +108,8 @@ def build(work, out):
                 vocab_sha256=file_sha(out / "tokenizer/vocab.tsv"),
                 data_url=f"https://huggingface.co/datasets/{DATASET}/resolve/{REVISION}/{SHARD}",
                 card_url=f"https://huggingface.co/datasets/{DATASET}/blob/{REVISION}/README.md",
-                unicode_database=unicodedata.unidata_version)
+                unicode_database=unicodedata.unidata_version, transport_zstd_level=22,
+                transport_zstd_threads=8)
     save_or_verify(out / "provenance.json", (json.dumps(info, indent=2) + "\n").encode())
     return info
 

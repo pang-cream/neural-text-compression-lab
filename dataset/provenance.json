@@ -31,10 +31,12 @@
   "omitted_codepoints": 1748292,
   "non_placeholder_characters": 35224264,
   "article_index_sha256": "075d75501462b4b78dbfbce39f8c75cb63aa001611d6366763f559eaabe805a0",
-  "transport_bytes": 38119239,
-  "transport_sha256": "e549d5fd940959fadc63e543ef8b1e42cfd0bd8dd531c20d48ac98124dbe494e",
+  "transport_bytes": 32071054,
+  "transport_sha256": "758ae4ea3be70f8654e3c02377409da7475a10af41059dc3d3e600476b85038b",
   "vocab_sha256": "c03da276dd2ba0af729e59045a0ea0aa42f907a886ab46b371b6aed61c3b46f3",
   "data_url": "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/20231101.zh/train-00000-of-00006.parquet",
   "card_url": "https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md",
-  "unicode_database": "15.0.0"
+  "unicode_database": "15.0.0",
+  "transport_zstd_level": 22,
+  "transport_zstd_threads": 8
 }

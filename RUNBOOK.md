@@ -23,7 +23,7 @@ rep=work/reports/normalized
 opts=(--normalized --threads 8 --fast-utf8 --temp-dir work/restored)
 ```
 
-已有目标文件时，直接用 `sha256sum "$src"` 对照 README。新建语料用以下命令。
+已有目标文件时，直接用 `sha256sum "$src"` 对照 README。使用仓库随附的 zstd 语料可执行 `bash publication/reproduce.sh inputs`，按需将后续命令的 `--articles work/data/wiki30m` 改为 `--articles work/data/wiki30m-pieces`。需要包含原始标点的目录时，按下方命令下载并重建语料。
 
 ```bash
 curl -fL --retry 3 -o work/data/sources/wikipedia-zh-00000.parquet \
@@ -84,7 +84,7 @@ CUDA_VISIBLE_DEVICES=2 python stream_model.py "$src" "$s/demo-100.pt" --bits 11 
   --block 512 --batch 64 --epochs 60 --lr .00065 --initialize-from "$s/demo-40.pt"
 ```
 
-已有权重时可跳过训练，下面直接使用实测时的文件名。新训练时将路径换为上面的 `demo` 输出。两张 A5000 可分别训练不同模型。最初按原始字节训练的双卡 DDP 及 NVLink 配置在 [原版说明](BYTE_EXPERIMENTS.md)。
+仓库随附的单份 BiLSTM 对应混合量化版，可以直接按[固定权重指南](WEIGHTS.md)完成编码，无需训练。下面的快速双网络示例还需要 GRU 权重，可用上面的训练命令生成。下方使用原实验的文件名。新训练时将路径换为上面的 `demo` 输出。两张 A5000 可分别训练不同模型。最初按原始字节训练的双卡 DDP 及 NVLink 配置在 [原版说明](BYTE_EXPERIMENTS.md)。
 
 ```bash
 make cuda NVCC=/usr/local/cuda/bin/nvcc CUDA_ARCH=sm_89

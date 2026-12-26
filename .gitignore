@@ -27,3 +27,11 @@ swanlog/
 .idea/
 .vscode/
 .DS_Store
+# Only the published corpus, fixed checkpoint and matched tools belong in Git.
+!dataset/wiki30m.txt.zst
+!weights/fixed/code11-h96.safetensors
+!runtime/cpu-dual.tar.xz
+!runtime/cpu-six.tar.xz
+!runtime/gpu-single.tar.xz
+!runtime/nncp-encoder.tar.xz
+dataset/*.txt

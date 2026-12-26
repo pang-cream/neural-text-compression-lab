@@ -8,6 +8,7 @@ from hashlib import sha256
 from io import BytesIO
 import lzma
 from pathlib import Path
+import posixpath
 import re
 import struct
 import subprocess
@@ -64,13 +65,20 @@ FULL = ("*.py", "*.cpp", "*.cu", "requirements*.txt", "Makefile", "*.sh", "*.md"
         "publication/*.py", "publication/*.md", "publication/*.sh", "publication/SHA256SUMS",
         ".gitattributes", "docs/images/archive-size.png", "docs/images/archive-size-en.png",
         "statistics/*.csv", "statistics/*.md", "dataset/provenance.json",
-        "dataset/tokenizer/tokenizer.json", "dataset/tokenizer/vocab.tsv")
+        "dataset/tokenizer/tokenizer.json", "dataset/tokenizer/vocab.tsv", "runtime/README.md",
+        "weights/fixed/code11-h96.json", "weights/fixed/mixed-plan.json")
 
 
 def source_doc(name, data):
     """The source distribution has no run outputs. Keep their paths as literal text."""
     def display_path(m):
         title, url = m.groups()
+        # Keep the source-only tarball small and point omitted assets to the Git checkout.
+        path = posixpath.normpath(posixpath.join(posixpath.dirname(name), url))
+        if (path in {"dataset/wiki30m.txt.zst", "dataset/articles.tsv",
+                     "weights/fixed/code11-h96.safetensors"}
+                or path.startswith("runtime/") and path.endswith(".tar.xz")):
+            return f"[{title}](https://github.com/pang-cream/neural-text-compression-lab/blob/main/{path})"
         if name=="work/README.md" and not url.startswith(("../","https://")):
             return f"{title}（`{url}`）" if title!=url else f"`{url}`"
         if url.startswith("work/") and url!="work/README.md":

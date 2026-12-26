@@ -1,0 +1,13 @@
+{
+  "bits": {
+    "hint_embedding.weight": 5,
+    "lstm.weight_hh_l0": 4,
+    "lstm.weight_hh_l1": 4,
+    "lstm.weight_ih_l0": 6,
+    "lstm.weight_ih_l1": 5,
+    "mix.0.weight": 5,
+    "mix.3.weight": 5,
+    "output.weight": 6,
+    "vectors": 6
+  }
+}

@@ -63,31 +63,33 @@ The first example encodes and decodes a short Unicode file. `cmp` exits silently
 
 The corpus comes from [Chinese Wikipedia on Hugging Face](https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md), configuration `20231101.zh`. We took rows 0 through 11,692 of the first training shard, including the final article in full. The [data card](DATASET.md) documents the extraction commands, changes, attribution, and license terms. The [provenance file](dataset/provenance.json) pins the revision and hashes.
 
-| Optional package | Purpose |
-| --- | --- |
-| `wiki30m-data.zip` | Normalized corpus, article attribution, checksums, and tokenizer |
-| `fixed-weights.zip` | Four SafeTensors models for fixed BiLSTM and GRU experiments |
-| `verified-archives.zip` | Nine verified archives, matching decoders, and checksums |
+### Recover the dataset on CPU
 
-Source and measurements live in Git. The large artifacts are packaged separately. See the [package guide](publication/RELEASE.md) and [SHA-256 manifest](publication/SHA256SUMS). To restore the baseline, place `verified-archives.zip` in `work/downloads/`. Neither the original corpus nor the separate model package is required.
+The [Zstandard file](dataset/wiki30m.txt.zst) contains the normalized text in a standard **32,071,054-byte** frame. The measured zstd archive adds 286 bytes for the header and file manifest. Each of the 11,693 articles has a [source and contributor record](dataset/articles.tsv).
 
 ```bash
-mkdir -p work/delivery/round2
-(cd work/downloads && sha256sum --check --ignore-missing ../../publication/SHA256SUMS)
-unzip -n work/downloads/verified-archives.zip -d work/delivery/round2
-export DELIVERY="$PWD/work/delivery/round2"
-(cd "$DELIVERY" && sha256sum --check --quiet verified-archives.sha256)
-python -m pip install numpy zstandard
-bash publication/reproduce.sh decode-zstd
+python -m pip install 'zstandard>=0.23'
+sha256sum --check publication/SHA256SUMS
+python -m publication.inputs dataset --target work/data/wiki30m-normalized/wiki30m.txt
+sha256sum work/data/wiki30m-normalized/wiki30m.txt
 ```
 
-To recover the smallest archive on matching hardware, check the [runtime requirements](publication/README.md) before running the following command. Expect several hours of online learning during decoding.
+The expected SHA-256 is `2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe`. The script also checks every article boundary and digest. With the zstd CLI you can read the same text by running `zstd -dc dataset/wiki30m.txt.zst`. The separator byte is `0x1E`.
+
+### Use the included BiLSTM
+
+The repository includes one [SafeTensors checkpoint](weights/fixed/code11-h96.safetensors) and its [configuration](weights/fixed/code11-h96.json). We selected `code11-h96` because its **22,625,522-byte** archive was the smallest verified result that stored fixed weights. The 2,191,732-byte checkpoint has 547,335 parameters. It predicts higher bits given the lower 11 bits of each character ID. Recovering text also requires the coded hints and corrections.
+
+Install a suitable PyTorch build first, then convert the weights locally.
 
 ```bash
-bash publication/reproduce.sh decode-single
+python -m pip install safetensors numpy zstandard
+python -m publication.weights restore weights/fixed work/weights/imported
 ```
 
-The expected SHA-256 of `wiki30m.txt` is `2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe`. To compare against an independently prepared copy, extract `wiki30m-data.zip` into the same delivery directory and run `bash publication/reproduce.sh inputs` **before** decoding.
+The converted file is `work/weights/imported/bridge/code11-h96.pt`. See the [fixed-model commands](WEIGHTS.md) for encoding with the published quantization plan. The [online Transformer](https://swanlab.cn/@pang_cream/Interesting/runs/fxfptooc) rebuilds its own parameters from the decoded history. It uses no external checkpoint.
+
+The [reproduction guide](publication/README.md) covers full encoding, independent decoding and benchmarking. The repository includes the [matched tools](runtime/README.md) and [checksums](publication/SHA256SUMS). Generate experimental `.brg` files locally. [File inventory](publication/RELEASE.md)
 
 ## How the codecs work
 

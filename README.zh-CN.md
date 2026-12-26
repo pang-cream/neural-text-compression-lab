@@ -63,31 +63,33 @@ python bridge_bench.py "$src" work/archives/smoke/base.brg work/reports/smoke/ba
 
 语料来自 [Hugging Face 上的中文维基百科](https://huggingface.co/datasets/wikimedia/wikipedia/blob/b04c8d1ceb2f5cd4588862100d08de323dccfbaa/README.md)，配置为 `20231101.zh`。按顺序取训练集首分片第 0 至 11,692 行，保留最后一篇全文。[数据卡](DATASET.md)提供抽取命令、改动、署名和许可说明，[来源清单](dataset/provenance.json)给出固定版本与校验值。
 
-| 可选附件 | 内容 |
-| --- | --- |
-| `wiki30m-data.zip` | 归并语料、逐篇出处、校验值和词表 |
-| `fixed-weights.zip` | 固定网络实验的四份 SafeTensors 权重，涵盖 BiLSTM 和 GRU |
-| `verified-archives.zip` | 九份已验证归档、配套解码器与校验值 |
+### 在 CPU 上恢复语料
 
-Git 仓库保存代码和统计，大文件分开打包，详见[附件说明](publication/RELEASE.md)和 [SHA-256 清单](publication/SHA256SUMS)。准备恢复 zstd 基准时，将 `verified-archives.zip` 放入 `work/downloads/`。无需下载原始语料或额外的模型包。
+[归并语料](dataset/wiki30m.txt.zst)采用标准 zstd 格式，共 **32,071,054 字节**。表中 zstd 22 的实测归档另含 286 字节文件头和清单。[逐篇索引](dataset/articles.tsv)记录了 11,693 篇文章的出处和贡献历史。
 
 ```bash
-mkdir -p work/delivery/round2
-(cd work/downloads && sha256sum --check --ignore-missing ../../publication/SHA256SUMS)
-unzip -n work/downloads/verified-archives.zip -d work/delivery/round2
-export DELIVERY="$PWD/work/delivery/round2"
-(cd "$DELIVERY" && sha256sum --check --quiet verified-archives.sha256)
-python -m pip install numpy zstandard
-bash publication/reproduce.sh decode-zstd
+python -m pip install 'zstandard>=0.23'
+sha256sum --check publication/SHA256SUMS
+python -m publication.inputs dataset --target work/data/wiki30m-normalized/wiki30m.txt
+sha256sum work/data/wiki30m-normalized/wiki30m.txt
 ```
 
-如需解压最小版本，请先核对[硬件与环境要求](publication/README.md)，再执行下方命令。恢复时会重新学习，预计用时数小时。
+目标 SHA-256 为 `2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe`。脚本还会核对每篇文章的边界和摘要。已有 zstd 命令行工具时，也可以用 `zstd -dc dataset/wiki30m.txt.zst` 直接读取归并文本。占位符是字节 `0x1E`。
+
+### 使用仓库里的 BiLSTM
+
+仓库只提供一份[固定权重](weights/fixed/code11-h96.safetensors)和对应的[网络配置](weights/fixed/code11-h96.json)。选择 `code11-h96` 的依据是完整归档大小。它对应的 **22,625,522 字节**归档在所有携带固定权重且通过全文校验的方案中最小。研究权重文件为 2,191,732 字节，含 547,335 个参数。模型根据每个字符编号的低 11 位预测高位，恢复全文还需要低位提示流和纠错流。
+
+先安装与运行环境匹配的 PyTorch，再在本地转换权重。
 
 ```bash
-bash publication/reproduce.sh decode-single
+python -m pip install safetensors numpy zstandard
+python -m publication.weights restore weights/fixed work/weights/imported
 ```
 
-目标 `wiki30m.txt` 的 SHA-256 为 `2d12ba1a3b66309595fbec26ab711be839a2a627c6ebffb150caa8d4efef98fe`。如需对照独立准备的原文件，请把 `wiki30m-data.zip` 解压至同一资料包目录，并在**解码前**执行 `bash publication/reproduce.sh inputs`。
+转换结果为 `work/weights/imported/bridge/code11-h96.pt`。按已发布的量化配置编码，见[固定网络复现命令](WEIGHTS.md)。全场最小的[在线 Transformer](https://swanlab.cn/@pang_cream/Interesting/runs/fxfptooc)由解码端从历史符号重新学习，无需下载权重。
+
+[复现指南](publication/README.md)包含全文编码、独立解码与基准测试命令。仓库提供[配套工具](runtime/README.md)和[校验清单](publication/SHA256SUMS)。各方案的 `.brg` 归档在本地生成。详见[仓库文件说明](publication/RELEASE.md)。
 
 ## 压缩方法
 

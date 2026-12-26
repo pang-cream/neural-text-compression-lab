@@ -1,3 +1,7 @@
 * text=auto eol=lf
 *.png binary
 dataset/tokenizer/vocab.tsv -text
+*.zst binary
+*.safetensors binary
+*.tar.xz binary
+dataset/articles.tsv -text
